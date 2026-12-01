@@ -218,11 +218,12 @@ export class AuctionCommand extends CommandRunner {
       )
     }
     const newAccounts = new Set(decision.newAccounts)
-    const addedNewCount = new Set(
-      decision.added.map(hit => hit.voteAccount).filter(account => newAccounts.has(account)),
-    ).size
+    const addedAccounts = new Set(decision.added.map(hit => hit.voteAccount))
+    const addedNewCount = [...addedAccounts].filter(account => newAccounts.has(account)).length
+    const addedListedCount = addedAccounts.size - addedNewCount
+    const addedListed = addedListedCount > 0 ? ` and \`${addedListedCount}\` already blacklisted` : ''
     lines.push(
-      `- Added = \`${decision.added.length}\` hits on \`${addedNewCount}\` new accounts (\`blacklistRules.maxNewListings\` \`${decision.maxNewListings}\`)`,
+      `- Added = \`${decision.added.length}\` hits on \`${addedNewCount}\` new${addedListed} accounts (\`blacklistRules.maxNewListings\` \`${decision.maxNewListings}\`)`,
       ...decision.added.map(hit => formatHit(hit)),
     )
     if (decision.held.length > 0) {

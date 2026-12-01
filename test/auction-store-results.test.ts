@@ -545,7 +545,7 @@ describe('auction storeResults', () => {
       expect(summary).not.toContain('- Held')
     })
 
-    it('counts each new added account once and leaves already blacklisted ones out', () => {
+    it('counts each added account once, split into new and already blacklisted', () => {
       const summary = new AuctionCommand(new CliUtilityService()).formatResultSummary(
         withDecision({
           added: [sandwichHit, { ...slowHit, voteAccount: B }, slowHit],
@@ -553,7 +553,9 @@ describe('auction storeResults', () => {
           alreadyListed: [listedRow(A, 'MALICIOUS_SM_600')],
         }),
       )
-      expect(summary).toContain('- Added = `3` hits on `1` new accounts (`blacklistRules.maxNewListings` `10`)\n')
+      expect(summary).toContain(
+        '- Added = `3` hits on `1` new and `1` already blacklisted accounts (`blacklistRules.maxNewListings` `10`)\n',
+      )
     })
 
     it('has no held block without held hits', () => {
