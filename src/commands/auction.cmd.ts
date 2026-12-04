@@ -270,8 +270,14 @@ export class AuctionCommand extends CommandRunner {
       )
     }
     if (decision.carried.length > 0) {
+      const capNote =
+        decision.held.length > 0
+          ? ''
+          : decision.maxNewListings === 0
+            ? '; dry run (`blacklistRules.maxNewListings` is 0)'
+            : `; \`${newAccounts.size}\` new accounts exceed \`blacklistRules.maxNewListings\` \`${decision.maxNewListings}\``
       lines.push(
-        `- Carried = \`${decision.carried.length}\`: listings of an earlier run of this auction, kept while its hits are held`,
+        `- Carried = \`${decision.carried.length}\`: listings of an earlier run of this auction, kept while its hits are held${capNote}`,
         ...decision.carried.map(row => `  - \`${row.voteAccount}\` ${row.code}`),
       )
     }
@@ -284,7 +290,8 @@ export class AuctionCommand extends CommandRunner {
       ...details('ⓘ How it works', [
         `Each hit is one rule matching one validator. More new accounts than \`blacklistRules.maxNewListings\` (now \`${decision.maxNewListings}\`) holds every hit and adds none; \`0\` is a dry run.` +
           ' An account already listed under the same rule gives no hit.' +
-          " A hit only from the older window was already judged by the previous auction, unless that auction's summary reports missing epochs.",
+          ' A hit only from the older window was already judged by the previous auction,' +
+          ' provided it ran with the same `blacklistRules` and its summary reports no missing epochs.',
       ]),
     )
     return lines

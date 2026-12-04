@@ -490,6 +490,9 @@ describe('auction storeResults', () => {
           overCapTail +
           ' `1` more new accounts are carried.\n',
       )
+      expect(summary).toContain(
+        '- Carried = `1`: listings of an earlier run of this auction, kept while its hits are held\n',
+      )
     })
 
     it('counts an account with two held hits once', () => {
@@ -668,21 +671,30 @@ describe('auction storeResults', () => {
       expect(summary).not.toContain('Carried')
     })
 
-    it('lists carried rows', () => {
+    const carriedRow = {
+      voteAccount: 'C'.repeat(32),
+      code: 'MALICIOUS_SM_639',
+      source: BlacklistRowSource.AUCTION,
+      auctionEpoch: 641,
+    }
+
+    it('lists carried rows with the cap they exceed when no hit is held', () => {
       const summary = summaryOf({
-        carried: [
-          {
-            voteAccount: 'C'.repeat(32),
-            code: 'MALICIOUS_SM_639',
-            source: BlacklistRowSource.AUCTION,
-            auctionEpoch: 641,
-          },
-        ],
+        maxNewListings: 1,
+        carried: [carriedRow],
+        newAccounts: ['C'.repeat(32), 'D'.repeat(32)],
       })
       expect(summary).toContain(
-        '- Carried = `1`: listings of an earlier run of this auction, kept while its hits are held',
+        '- Carried = `1`: listings of an earlier run of this auction, kept while its hits are held; `2` new accounts exceed `blacklistRules.maxNewListings` `1`\n',
       )
       expect(summary).toContain(`  - \`${'C'.repeat(32)}\` MALICIOUS_SM_639`)
+    })
+
+    it('marks carried rows of a dry run when no hit is held', () => {
+      const summary = summaryOf({ maxNewListings: 0, carried: [carriedRow], newAccounts: ['C'.repeat(32)] })
+      expect(summary).toContain(
+        '- Carried = `1`: listings of an earlier run of this auction, kept while its hits are held; dry run (`blacklistRules.maxNewListings` is 0)\n',
+      )
     })
 
     it('lists accounts removed since the previous auction', () => {
