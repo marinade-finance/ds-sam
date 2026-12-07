@@ -582,6 +582,21 @@ describe('slotParams provenance', () => {
     expect(() => dp.aggregateData(raw)).toThrow('Missing slots_per_year in rewards data')
   })
 
+  it('refuses an auction epoch behind the running epoch of the validators', async () => {
+    const { dp, raw } = await fetchRaw()
+    raw.rewards.rewards_inflation_est = raw.rewards.rewards_inflation_est.filter(([epoch]) => epoch < RUNNING_EPOCH - 1)
+    expect(() => dp.aggregateData(raw)).toThrow(
+      `Rewards give auction epoch ${RUNNING_EPOCH - 1} but validators run in epoch ${RUNNING_EPOCH}, one of the feeds lags`,
+    )
+  })
+
+  it('replays cached inputs whose rewards lag the running epoch', async () => {
+    const { raw } = await fetchRaw()
+    const legacy = providerFor({ inputsSource: InputsSource.FILES, inputsCacheDirPath: '/dev/null' })
+    raw.rewards.rewards_inflation_est = raw.rewards.rewards_inflation_est.filter(([epoch]) => epoch < RUNNING_EPOCH - 1)
+    expect(legacy.aggregateData(raw).epoch).toBe(RUNNING_EPOCH - 1)
+  })
+
   it('falls back to the baseline for inputs cached before the API published the nominal', async () => {
     const { raw } = await fetchRaw()
     const legacy = providerFor({ inputsSource: InputsSource.FILES, inputsCacheDirPath: '/dev/null' })

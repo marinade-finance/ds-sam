@@ -52,6 +52,10 @@ function parseVatRejectionReason(reason: string | null | undefined): VatRejectio
 export const auctionEpochOf = (rewards: RawRewardsResponseDto): number =>
   rewards.rewards_inflation_est.reduce((epoch, entry) => Math.max(epoch, entry[0]), 0) + 1
 
+/** The running epoch: the newest epoch the validators API reports stats for. */
+const runningEpochOf = (validators: RawValidatorsResponseDto): number =>
+  validators.validators.reduce((max, v) => v.epoch_stats.reduce((m, es) => Math.max(m, es.epoch), max), -Infinity)
+
 export class DataProvider {
   constructor(
     protected readonly config: DsSamConfig,
@@ -239,10 +243,7 @@ export class DataProvider {
     dataOverrides: SourceDataOverrides | null = null,
   ): { validators: AggregatedValidator[]; unknownVatVerdict: string[] } {
     const auctionHistoriesData = this.processAuctions(data.auctions)
-    const runningEpoch = data.validators.validators.reduce(
-      (max, v) => v.epoch_stats.reduce((m, es) => Math.max(m, es.epoch), max),
-      -Infinity,
-    )
+    const runningEpoch = runningEpochOf(data.validators)
     const unknownVatVerdict: string[] = []
     const validators = data.validators.validators.map((validator): AggregatedValidator => {
       const bond = data.bonds.bonds.find(({ vote_account }) => validator.vote_account === vote_account)
@@ -438,6 +439,13 @@ export class DataProvider {
     const tvlSol = data.tvlInfo.total_virtual_staked_sol + data.tvlInfo.marinade_native_stake_sol
 
     const epoch = auctionEpochOf(data.rewards)
+    const runningEpoch = runningEpochOf(data.validators)
+    // Replays of cached inputs keep the epoch they were run with, even when it was wrong
+    if (this.dataSource === InputsSource.APIS && epoch !== runningEpoch) {
+      throw new Error(
+        `Rewards give auction epoch ${epoch} but validators run in epoch ${runningEpoch}, one of the feeds lags`,
+      )
+    }
     const { blacklist, blacklistDecision } = this.resolveBlacklist(data, epoch)
     const slotParams: SlotParams = { slotsPerYear: this.resolveSlotsPerYear(data.rewards, epoch), epoch }
     const { validators, unknownVatVerdict } = this.aggregateValidators(data, blacklist, dataOverrides)
