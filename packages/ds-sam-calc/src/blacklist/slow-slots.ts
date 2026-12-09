@@ -29,6 +29,7 @@ export const hasStakedSlotTimes = (slotTimes: SlotTimeRow[], stakes: Map<string,
 
 /** The value at which half of the stake sits at or below; `null` without any stake. */
 export const stakeWeightedMedian = (values: { value: number; stake: bigint }[]): number | null => {
+  // Mirrored by DS2 stake_weighted_median (store/src/utils.rs); change together.
   const staked = values.filter(({ stake }) => stake > 0n).sort((a, b) => a.value - b.value)
   const total = staked.reduce((sum, { stake }) => sum + stake, 0n)
   if (total === 0n) {
