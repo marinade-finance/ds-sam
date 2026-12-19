@@ -190,9 +190,10 @@ export class AuctionConstraints {
   private buildSamWantConstraints({ validators }: AuctionData) {
     return validators.map(validator => {
       const maxStakeWanted = validator.maxStakeWanted ?? Infinity
-      // 0 is an explicit opt-out, so the minMaxStakeWanted floor does not apply to it
+      // 0 is an explicit opt-out, so the minMaxStakeWanted floor does not apply to it.
+      // An infinite floor means the WANT cap is disabled for everyone.
       const clippedMaxStakeWanted =
-        maxStakeWanted === 0
+        maxStakeWanted === 0 && this.config.minMaxStakeWanted !== Infinity
           ? 0
           : Math.max(this.config.minMaxStakeWanted, maxStakeWanted > 0 ? maxStakeWanted : Infinity)
       return {

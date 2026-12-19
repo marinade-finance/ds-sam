@@ -345,6 +345,7 @@ function bidCta(
   // (or stay silent).
   const gate = outOfSetGate(validator, dsSamConfig, blacklist)
   if (
+    validator.maxStakeWanted !== 0 && // opted out: no bid brings stake
     !selectInSet(validator) &&
     !(gate !== null && GATES_BID_CANNOT_CLEAR.has(gate.kind)) &&
     (validator.bondBalanceSol ?? 0) >= dsSamConfig.minBondBalanceSol &&

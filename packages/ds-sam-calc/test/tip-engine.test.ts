@@ -449,16 +449,19 @@ describe('getValidatorTip', () => {
     expect(tip.text).toBe('At your `maxStakeWanted` setting.')
   })
 
-  it('maxStakeWanted=0 opts out → the leaving stake reads as the own setting, not a loss', () => {
-    const validator = makeValidator({
-      maxStakeWanted: 0,
-      auctionStake: { marinadeSamTargetSol: 0 },
-      marinadeActivatedStakeSol: 50_000,
-      values: { expectedStakeChangeSol: -50_000 },
-      lastCapConstraint: selfClearableCap('WANT'),
-    })
-    expect(getValidatorTip(validator, DS_SAM_CONFIG, 10).text).toBe('At your `maxStakeWanted` setting.')
-  })
+  it.each([10, 1_000_000])(
+    'maxStakeWanted=0 opts out → own setting, no loss or bid advice (winning PMPE %d)',
+    winning => {
+      const validator = makeValidator({
+        maxStakeWanted: 0,
+        auctionStake: { marinadeSamTargetSol: 0 },
+        marinadeActivatedStakeSol: 50_000,
+        values: { expectedStakeChangeSol: -50_000 },
+        lastCapConstraint: selfClearableCap('WANT'),
+      })
+      expect(getValidatorTip(validator, DS_SAM_CONFIG, winning).text).toBe('At your `maxStakeWanted` setting.')
+    },
+  )
 
   it('BOND cap on an in-set row → bondGrowthCta owns it, no "until cap frees"', () => {
     const validator = makeValidator({

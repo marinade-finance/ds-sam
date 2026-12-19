@@ -970,20 +970,21 @@ describe('buildSamWantConstraints edge cases', () => {
   })
 
   it.each([
-    { maxStakeWanted: 0, marinadeSamTargetSol: 0, expected: 0 },
-    { maxStakeWanted: 0, marinadeSamTargetSol: 500, expected: -500 },
-    { maxStakeWanted: null, marinadeSamTargetSol: 0, expected: Infinity },
-    { maxStakeWanted: 1, marinadeSamTargetSol: 0, expected: 10_000 },
+    { maxStakeWanted: 0, marinadeSamTargetSol: 0, floor: 10_000, expected: 0 },
+    { maxStakeWanted: 0, marinadeSamTargetSol: 500, floor: 10_000, expected: -500 },
+    { maxStakeWanted: null, marinadeSamTargetSol: 0, floor: 10_000, expected: Infinity },
+    { maxStakeWanted: 0, marinadeSamTargetSol: 0, floor: Infinity, expected: Infinity },
+    { maxStakeWanted: 1, marinadeSamTargetSol: 0, floor: 10_000, expected: 10_000 },
   ])(
-    'maxStakeWanted=$maxStakeWanted with target $marinadeSamTargetSol leaves $expected under a 10k floor',
-    ({ maxStakeWanted, marinadeSamTargetSol, expected }) => {
+    'maxStakeWanted=$maxStakeWanted with target $marinadeSamTargetSol leaves $expected under a $floor floor',
+    ({ maxStakeWanted, marinadeSamTargetSol, floor, expected }) => {
       const v = makeValidator({
         voteAccount: 'v_want',
         maxStakeWanted,
         marinadeActivatedStakeSol: 5_000,
         auctionStake: { externalActivatedSol: 0, marinadeSamTargetSol },
       })
-      const c = makeConstraints({ minMaxStakeWanted: 10_000 })
+      const c = makeConstraints({ minMaxStakeWanted: floor })
       c.updateStateForSam(makeAuction({ validators: [v] }))
       const want = c.getValidatorConstraints('v_want')?.find(x => x.constraintType === AuctionConstraintType.WANT)
       assert(want)
