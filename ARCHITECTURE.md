@@ -92,7 +92,8 @@ Hysteresis prevents flapping: <0.8x min = unstake,
 0.8-1.0x = freeze, >=1.0x = normal.
 
 **WANT**: Validator-set hard limit on delegation
-(`maxStakeWanted`). Clipped to `minMaxStakeWanted` floor.
+(`maxStakeWanted`). Clipped to `minMaxStakeWanted` floor. `0` opts out (no stake,
+no floor); unset means no cap.
 
 **RISK**: Backstop constraint. Caps backstop allocation at the
 unprotected stake cap per validator.

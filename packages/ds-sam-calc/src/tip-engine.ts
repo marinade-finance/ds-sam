@@ -709,6 +709,14 @@ function capCta(validator: AugmentedAuctionValidator, delta: number): ValidatorT
 // same situation and the same fix (raise the bid).
 const RAISE_TO_GROW = 'Raise bid to grow stake next epoch.'
 
+// 0 is an opt-out and skips the floor.
+function isAtOwnCap(wanted: number | null, wantFloor: number, target: number): boolean {
+  if (wanted === 0) {
+    return true
+  }
+  return wanted != null && wanted > 0 && wanted >= wantFloor && target >= wanted - 1e-9
+}
+
 // Delta lever — the "stake trajectory" fallback. Always emits something
 // for in-set validators except when the cap lever explains the loss
 // (mutual exclusion at source so we don't have to lie with urgency).
@@ -729,7 +737,7 @@ function deltaCta(
   // request under a 10k floor lands at 10k. The cap can now pull target below
   // current stake (SUP-188), so activated stake is not part of the floor.
   const wantFloor = minMaxStakeWanted ?? 0
-  const atOwnCap = wanted != null && wanted > 0 && wanted >= wantFloor && target >= wanted - 1e-9
+  const atOwnCap = isAtOwnCap(wanted, wantFloor, target)
   if (delta > 0) {
     // Validator is receiving scraps from leftover budget — below the priority
     // frontier. Raising bid to clear the frontier gets them full allocation.

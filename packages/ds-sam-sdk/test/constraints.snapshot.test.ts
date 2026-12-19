@@ -91,7 +91,7 @@ describe('constraints', () => {
         .withBond({ stakeWanted: 100_000, cpmpe: 0, balance: 10_000 })
         .withNativeStake(50_000)
         .withLiquidStake(60_000),
-      // max stake wanted if unset does not apply the limit
+      // max stake wanted of 0 opts out of stake
       new ValidatorMockBuilder(voteAccounts.next().value, identities.next().value)
         .withEligibleDefaults()
         .withBond({ stakeWanted: 0, cpmpe: 0, balance: 10_000 }),

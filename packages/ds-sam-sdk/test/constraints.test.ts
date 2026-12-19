@@ -969,23 +969,27 @@ describe('buildSamWantConstraints edge cases', () => {
     expect(want.marinadeLeftToCapSol).toBe(Infinity)
   })
 
-  it('maxStakeWanted=0 means uncapped (same as negative / unset)', () => {
-    // 0 is the API sentinel for "no preference"; the condition `> 0` intentionally collapses it to Infinity.
-    const v = makeValidator({
-      voteAccount: 'v_zero_want',
-      maxStakeWanted: 0,
-      marinadeActivatedStakeSol: 0,
-      auctionStake: { externalActivatedSol: 0, marinadeSamTargetSol: 0 },
-    })
-    const data = makeAuction({ validators: [v] })
-    const c = makeConstraints({ minMaxStakeWanted: 0 })
-    c.updateStateForSam(data)
-    const constraints = c.getValidatorConstraints('v_zero_want')
-    assert(constraints)
-    const want = constraints.find(x => x.constraintType === AuctionConstraintType.WANT)
-    assert(want)
-    expect(want.marinadeLeftToCapSol).toBe(Infinity)
-  })
+  it.each([
+    { maxStakeWanted: 0, marinadeSamTargetSol: 0, expected: 0 },
+    { maxStakeWanted: 0, marinadeSamTargetSol: 500, expected: -500 },
+    { maxStakeWanted: null, marinadeSamTargetSol: 0, expected: Infinity },
+    { maxStakeWanted: 1, marinadeSamTargetSol: 0, expected: 10_000 },
+  ])(
+    'maxStakeWanted=$maxStakeWanted with target $marinadeSamTargetSol leaves $expected under a 10k floor',
+    ({ maxStakeWanted, marinadeSamTargetSol, expected }) => {
+      const v = makeValidator({
+        voteAccount: 'v_want',
+        maxStakeWanted,
+        marinadeActivatedStakeSol: 5_000,
+        auctionStake: { externalActivatedSol: 0, marinadeSamTargetSol },
+      })
+      const c = makeConstraints({ minMaxStakeWanted: 10_000 })
+      c.updateStateForSam(makeAuction({ validators: [v] }))
+      const want = c.getValidatorConstraints('v_want')?.find(x => x.constraintType === AuctionConstraintType.WANT)
+      assert(want)
+      expect(want.marinadeLeftToCapSol).toBe(expected)
+    },
+  )
 })
 
 describe('buildBackstopConstraints: negative marinadeLeftToCapSol is clamped to 0', () => {
