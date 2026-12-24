@@ -194,6 +194,7 @@ const GATES_BID_CANNOT_CLEAR: ReadonlySet<OutOfSetGate['kind']> = new Set([
   'clientVersion',
   'uptime',
   'unresolvedCommission',
+  'pendingCommissionRaise',
   'vatIneligible',
 ])
 
@@ -437,6 +438,7 @@ export type OutOfSetGate =
   | { kind: 'clientVersion' }
   | { kind: 'uptime' }
   | { kind: 'unresolvedCommission' }
+  | { kind: 'pendingCommissionRaise' }
   | { kind: 'revShareBelowFloor' }
   | { kind: 'ineligible' }
   | { kind: 'bondBelowMin' }
@@ -525,6 +527,8 @@ export function outOfSetGateLabel(gate: OutOfSetGate, dsSamConfig: DsSamConfig):
       return 'Uptime below threshold'
     case 'unresolvedCommission':
       return 'Inflation commission unresolved'
+    case 'pendingCommissionRaise':
+      return 'Inflation commission raised above the limit'
     case 'revShareBelowFloor':
       return 'Bid below eligibility floor'
     case 'ineligible':
@@ -542,6 +546,7 @@ const ELIGIBILITY_CTA = {
   clientVersion: 'Upgrade to a supported validator client.',
   uptime: 'Improve uptime to become eligible.',
   unresolvedCommission: 'Set an on-chain inflation commission.',
+  pendingCommissionRaise: 'Lower the on-chain inflation commission.',
   ineligible: 'Not eligible — check client version and vote credits.',
 } as const
 
@@ -647,6 +652,7 @@ function outOfSetCta(
     case 'clientVersion':
     case 'uptime':
     case 'unresolvedCommission':
+    case 'pendingCommissionRaise':
     case 'ineligible':
       // Growth lever — fix the eligibility checks and you can qualify.
       // Escalate to yellow when defending so this names the cause instead of

@@ -386,6 +386,8 @@ export class DataProvider {
             blockRewardsCommissionDec: blockRewardsCommissionDec ?? 1,
             inflationCommissionOnchainDec,
             inflationCommissionOnchainSource: onchainCommission?.source,
+            inflationCommissionAdvertisedDec:
+              validator.commission_advertised != null ? validator.commission_advertised / 100 : null,
             mevCommissionOnchainDec,
             // SIMD-0123 will give this a real rate; until then block revenue is shared through bonds only
             blockRewardsCommissionOnchainDec: null,

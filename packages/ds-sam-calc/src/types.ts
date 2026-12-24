@@ -60,6 +60,7 @@ export type SamIneligibilityGate =
   | 'clientVersion'
   | 'uptime'
   | 'unresolvedCommission'
+  | 'pendingCommissionRaise'
   | 'vatIneligible'
   | 'noBond'
   | 'revShareBelowFloor'
@@ -141,6 +142,7 @@ export type CommissionDetails = {
   inflationCommissionOnchainDec: number | null
   // Recorded because the two API fields have different derivations and have swapped fleet-wide unnoticed
   inflationCommissionOnchainSource?: 'effective' | 'advertised'
+  inflationCommissionAdvertisedDec?: number | null
   inflationCommissionInBondDec: number | null
   inflationCommissionOverrideDec?: number
   mevCommissionOnchainDec: number | null

@@ -4,6 +4,7 @@ import semver from 'semver'
 import type {
   AggregatedData,
   AggregatedValidator,
+  CommissionDetails,
   DsSamConfig,
   EpochUptime,
   Rewards,
@@ -39,6 +40,32 @@ export const computeSamEligibilityThresholds = (
   return { uptimeEpochs, minEffectiveRevSharePmpe, minSamRevSharePmpe }
 }
 
+export const isCommissionRaisePending = (
+  {
+    inflationCommissionOnchainDec,
+    inflationCommissionAdvertisedDec,
+    inflationCommissionInBondDec,
+    inflationCommissionOverrideDec,
+  }: CommissionDetails,
+  { validatorsMaxEffectiveCommissionDec }: Pick<DsSamConfig, 'validatorsMaxEffectiveCommissionDec'>,
+): boolean => {
+  if (
+    inflationCommissionOverrideDec != null ||
+    inflationCommissionOnchainDec == null ||
+    inflationCommissionAdvertisedDec == null
+  ) {
+    return false
+  }
+  const upcomingCommissionDec = Math.min(
+    inflationCommissionAdvertisedDec,
+    inflationCommissionInBondDec ?? inflationCommissionAdvertisedDec,
+  )
+  return (
+    inflationCommissionAdvertisedDec > inflationCommissionOnchainDec &&
+    upcomingCommissionDec > validatorsMaxEffectiveCommissionDec
+  )
+}
+
 /** Every gate that refuses the validator, in gate order; empty when none does. */
 export const samIneligibilityGates = (
   validator: AggregatedValidator,
@@ -62,6 +89,9 @@ export const samIneligibilityGates = (
   }
   if (isInflationCommissionUnresolved(validator.values.commissions)) {
     gates.push('unresolvedCommission')
+  }
+  if (isCommissionRaisePending(validator.values.commissions, config)) {
+    gates.push('pendingCommissionRaise')
   }
   if (validator.vatEligible === false) {
     gates.push('vatIneligible')

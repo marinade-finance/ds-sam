@@ -95,6 +95,12 @@ logic.
 gate fired but `revShare.totalPmpe` is below `samPmpeThreshold`, and `null` when eligible. `samIneligibilityGates`
 lists every gate that refuses the validator, in gate order, and is empty when none fired.
 
+The `pendingCommissionRaise` gate refuses a validator whose vote account already carries a higher inflation commission
+than the one its last rewards were paid at, when the new rate exceeds `validatorsMaxEffectiveCommissionDec` and no
+in-bond commission brings it back under. The raise reaches rewards only two epochs after it is made, so the gate moves
+stake away before it applies. Pricing and penalties keep using the effective rate, and once the raise is effective the
+gate no longer fires.
+
 The `vatIneligible` gate refuses a validator that the chain refused at the last epoch boundary (validators-api
 `epoch_stats[].vat_admitted: false`) and that is still below the VAT minimum in the running epoch (`vat_eligible:
 false`). When the verdict is unknown the validator is not cut, and a warning and `AuctionData.unknownVatVerdict` list
