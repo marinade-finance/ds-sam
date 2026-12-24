@@ -29,6 +29,8 @@ export class ValidatorMockBuilder {
   private inflationCommission = 0
   private inflationCommissionSources: { effective: number | null; advertised: number | null } | null = null
   private commissionEffectiveBps: number | null = null
+  private closedEpochInflationCommission?: number
+  private inflationRewardsCommissionBps?: number
   private mevCommission: number | null = null
   private isBlacklisted = false
   private credits: (number | null)[] = []
@@ -100,6 +102,16 @@ export class ValidatorMockBuilder {
   // The API serves the two fields independently; only setting them apart can produce the "unknown rate" case
   withInflationCommissionSources(sources: { effective: number | null; advertised: number | null }): this {
     this.inflationCommissionSources = sources
+    return this
+  }
+
+  withClosedEpochInflationCommission(commission: number): this {
+    this.closedEpochInflationCommission = commission
+    return this
+  }
+
+  withInflationRewardsCommissionBps(bps: number): this {
+    this.inflationRewardsCommissionBps = bps
     return this
   }
 
@@ -301,6 +313,9 @@ export class ValidatorMockBuilder {
       commission_advertised: this.inflationCommissionSources
         ? this.inflationCommissionSources.advertised
         : inflationCommission,
+      ...(this.inflationRewardsCommissionBps === undefined
+        ? {}
+        : { inflation_rewards_commission_bps: this.inflationRewardsCommissionBps }),
       credits: this.credits[0] ?? 0,
       epoch_stats: this.credits.map((credits, e) => ({
         epoch: currentEpoch - e,
@@ -308,7 +323,8 @@ export class ValidatorMockBuilder {
         marinade_stake: new Decimal(this.liquidStake).mul(1e9).toString(),
         marinade_native_stake: new Decimal(this.nativeStake).mul(1e9).toString(),
         version: this.version,
-        commission_advertised: inflationCommission,
+        commission_advertised:
+          e === 1 ? (this.closedEpochInflationCommission ?? inflationCommission) : inflationCommission,
         credits: credits,
         vote_reward_lamports: this.voteRewards[e] ?? null,
         epoch_stake: new Decimal(this.nativeStake + this.liquidStake + this.externalStake).mul(1e9).toString(),

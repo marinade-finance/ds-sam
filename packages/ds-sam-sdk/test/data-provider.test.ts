@@ -184,7 +184,7 @@ describe('Data Provider Testing Setup', () => {
         blockRewardsCommissionDec: -0.2,
         inflationCommissionOnchainDec: 0.1,
         inflationCommissionOnchainSource: 'effective',
-        inflationCommissionAdvertisedDec: 0.1,
+        inflationCommissionUpcomingDec: 0.1,
         inflationCommissionInBondDec: 0.3,
         mevCommissionOnchainDec: 0.2,
         mevCommissionInBondDec: 0.4,
@@ -227,7 +227,7 @@ describe('Data Provider Testing Setup', () => {
         blockRewardsCommissionDec: 0.4, // override not applied as above minimal
         inflationCommissionOnchainDec: 0.1,
         inflationCommissionOnchainSource: 'effective',
-        inflationCommissionAdvertisedDec: 0.1,
+        inflationCommissionUpcomingDec: 0.1,
         inflationCommissionInBondDec: 0.4,
         mevCommissionOnchainDec: 0.2,
         mevCommissionInBondDec: 0.4,

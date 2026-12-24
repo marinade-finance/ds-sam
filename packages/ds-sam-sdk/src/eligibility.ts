@@ -42,8 +42,8 @@ export const computeSamEligibilityThresholds = (
 
 export const isCommissionRaisePending = (
   {
-    inflationCommissionOnchainDec,
-    inflationCommissionAdvertisedDec,
+    inflationCommissionDec,
+    inflationCommissionUpcomingDec,
     inflationCommissionInBondDec,
     inflationCommissionOverrideDec,
   }: CommissionDetails,
@@ -51,19 +51,13 @@ export const isCommissionRaisePending = (
 ): boolean => {
   if (
     inflationCommissionOverrideDec != null ||
-    inflationCommissionOnchainDec == null ||
-    inflationCommissionAdvertisedDec == null
+    inflationCommissionDec == null ||
+    inflationCommissionUpcomingDec == null
   ) {
     return false
   }
-  const upcomingCommissionDec = Math.min(
-    inflationCommissionAdvertisedDec,
-    inflationCommissionInBondDec ?? inflationCommissionAdvertisedDec,
-  )
-  return (
-    inflationCommissionAdvertisedDec > inflationCommissionOnchainDec &&
-    upcomingCommissionDec > validatorsMaxEffectiveCommissionDec
-  )
+  const upcomingDec = Math.min(inflationCommissionUpcomingDec, inflationCommissionInBondDec ?? Infinity)
+  return upcomingDec > Math.max(inflationCommissionDec, validatorsMaxEffectiveCommissionDec)
 }
 
 /** Every gate that refuses the validator, in gate order; empty when none does. */
