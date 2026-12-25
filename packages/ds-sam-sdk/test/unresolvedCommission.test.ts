@@ -119,7 +119,7 @@ describe('unresolved on-chain inflation commission', () => {
 
     const effectiveVal = new ValidatorMockBuilder(voteAccounts.next().value, identities.next().value)
       .withEligibleDefaults()
-      .withInflationCommissionSources({ effective: 4, advertised: 9 })
+      .withInflationCommissionSources({ effective: 4, advertised: 6 })
       .withBond({ stakeWanted: 150_000, cpmpe: 1, balance: 100 })
     const unresolvedVal = new ValidatorMockBuilder(voteAccounts.next().value, identities.next().value)
       .withEligibleDefaults()

@@ -123,6 +123,7 @@ export type RawEpochStatDto = {
   marinade_native_stake: string
   version: string | null
   commission_advertised: number | null
+  inflation_rewards_commission_bps?: number | null
   // null in an Alpenglow epoch, and when the collector has no data
   credits: number | null
   // null in a tower epoch; absent in older API responses
@@ -153,6 +154,7 @@ export type RawValidatorDto = {
   // The bps behind commission_effective, which rounds it up to a whole percent; absent in older API responses
   commission_effective_bps?: number | null
   commission_advertised: number | null
+  inflation_rewards_commission_bps?: number | null
   credits: number | null
   epoch_stats: RawEpochStatDto[]
   foundation_stake: string

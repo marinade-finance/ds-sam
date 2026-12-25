@@ -838,6 +838,7 @@ describe('outOfSetGate reads samIneligibilityGate', () => {
     ['clientVersion', 'clientVersion'],
     ['uptime', 'uptime'],
     ['unresolvedCommission', 'unresolvedCommission'],
+    ['pendingCommissionRaise', 'pendingCommissionRaise'],
     ['vatIneligible', 'vatIneligible'],
     ['noBond', 'bondBelowMin'],
     ['revShareBelowFloor', 'revShareBelowFloor'],
@@ -851,6 +852,7 @@ describe('outOfSetGate reads samIneligibilityGate', () => {
     ['clientVersion', 'Unsupported client version'],
     ['uptime', 'Uptime below threshold'],
     ['unresolvedCommission', 'Inflation commission unresolved'],
+    ['pendingCommissionRaise', 'Inflation commission raised above the limit'],
     ['revShareBelowFloor', 'Bid below eligibility floor'],
   ] as const)('label for %s', (kind, label) => {
     expect(outOfSetGateLabel({ kind }, MIN_BOND_CONFIG)).toBe(label)
@@ -918,6 +920,7 @@ describe('outOfSetGate reads samIneligibilityGate', () => {
     ['clientVersion', 'Upgrade to a supported validator client.'],
     ['uptime', 'Improve uptime to become eligible.'],
     ['unresolvedCommission', 'Set an on-chain inflation commission.'],
+    ['pendingCommissionRaise', 'Lower the on-chain inflation commission.'],
   ])('%s CTA', (samIneligibilityGate, text) => {
     const calm = getValidatorTip(makeOutOfSet({ samEligible: false, samIneligibilityGate }), MIN_BOND_CONFIG, 10)
     expect(calm).toMatchObject({ text, urgency: 'info', constraint: 'none' })
@@ -990,6 +993,7 @@ describe('bidCta behind a gate the bid cannot clear', () => {
     ['clientVersion', 'Upgrade to a supported validator client.'],
     ['uptime', 'Improve uptime to become eligible.'],
     ['unresolvedCommission', 'Set an on-chain inflation commission.'],
+    ['pendingCommissionRaise', 'Lower the on-chain inflation commission.'],
     ['vatIneligible', 'Not admitted to the VAT — check the BLS key, the vote account balance and the stake rank.'],
   ])('%s below the winning price → the gate CTA, never the bid', (samIneligibilityGate, text) => {
     const validator = makeOutOfSet({ samEligible: false, samIneligibilityGate })

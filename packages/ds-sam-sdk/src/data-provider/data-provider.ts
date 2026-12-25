@@ -32,6 +32,7 @@ import type {
   RawScoredValidatorDto,
   SourceDataOverrides,
   AuctionHistory,
+  RawEpochStatDto,
   RawValidatorDto,
 } from './data-provider.dto'
 import type {
@@ -51,6 +52,25 @@ function parseVatRejectionReason(reason: string | null | undefined): VatRejectio
 /** The epoch the auction runs in: one after the last epoch with an inflation estimate. */
 export const auctionEpochOf = (rewards: RawRewardsResponseDto): number =>
   rewards.rewards_inflation_est.reduce((epoch, entry) => Math.max(epoch, entry[0]), 0) + 1
+
+const voteAccountCommissionDec = (
+  source: Pick<RawEpochStatDto, 'commission_advertised' | 'inflation_rewards_commission_bps'> | undefined,
+): number | null => {
+  if (source?.inflation_rewards_commission_bps != null) {
+    return source.inflation_rewards_commission_bps / 10_000
+  }
+  return source?.commission_advertised != null ? source.commission_advertised / 100 : null
+}
+
+const upcomingInflationCommissionDec = (
+  validator: RawValidatorDto,
+  lastClosedEpoch: RawEpochStatDto | undefined,
+): number | null => {
+  const rates = [voteAccountCommissionDec(validator), voteAccountCommissionDec(lastClosedEpoch)].filter(
+    (dec): dec is number => dec != null,
+  )
+  return rates.length > 0 ? Math.max(...rates) : null
+}
 
 export class DataProvider {
   constructor(
@@ -386,6 +406,7 @@ export class DataProvider {
             blockRewardsCommissionDec: blockRewardsCommissionDec ?? 1,
             inflationCommissionOnchainDec,
             inflationCommissionOnchainSource: onchainCommission?.source,
+            inflationCommissionUpcomingDec: upcomingInflationCommissionDec(validator, lastBoundaryStat),
             mevCommissionOnchainDec,
             // SIMD-0123 will give this a real rate; until then block revenue is shared through bonds only
             blockRewardsCommissionOnchainDec: null,
