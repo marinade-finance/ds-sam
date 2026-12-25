@@ -920,7 +920,10 @@ describe('outOfSetGate reads samIneligibilityGate', () => {
     ['clientVersion', 'Upgrade to a supported validator client.'],
     ['uptime', 'Improve uptime to become eligible.'],
     ['unresolvedCommission', 'Set an on-chain inflation commission.'],
-    ['pendingCommissionRaise', 'Lower the on-chain inflation commission.'],
+    [
+      'pendingCommissionRaise',
+      'Keep the on-chain inflation commission within the limit past the next epoch boundary, or set an in-bond one.',
+    ],
   ])('%s CTA', (samIneligibilityGate, text) => {
     const calm = getValidatorTip(makeOutOfSet({ samEligible: false, samIneligibilityGate }), MIN_BOND_CONFIG, 10)
     expect(calm).toMatchObject({ text, urgency: 'info', constraint: 'none' })
@@ -993,7 +996,10 @@ describe('bidCta behind a gate the bid cannot clear', () => {
     ['clientVersion', 'Upgrade to a supported validator client.'],
     ['uptime', 'Improve uptime to become eligible.'],
     ['unresolvedCommission', 'Set an on-chain inflation commission.'],
-    ['pendingCommissionRaise', 'Lower the on-chain inflation commission.'],
+    [
+      'pendingCommissionRaise',
+      'Keep the on-chain inflation commission within the limit past the next epoch boundary, or set an in-bond one.',
+    ],
     ['vatIneligible', 'Not admitted to the VAT — check the BLS key, the vote account balance and the stake rank.'],
   ])('%s below the winning price → the gate CTA, never the bid', (samIneligibilityGate, text) => {
     const validator = makeOutOfSet({ samEligible: false, samIneligibilityGate })
