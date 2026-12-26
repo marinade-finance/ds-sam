@@ -547,7 +547,7 @@ const ELIGIBILITY_CTA = {
   uptime: 'Improve uptime to become eligible.',
   unresolvedCommission: 'Set an on-chain inflation commission.',
   pendingCommissionRaise:
-    'Keep the on-chain inflation commission within the limit past the next epoch boundary, or set an in-bond one.',
+    'Set the on-chain inflation commission within the limit and hold it there past the next epoch boundary, or set an in-bond one within it.',
   ineligible: 'Not eligible — check client version and vote credits.',
 } as const
 

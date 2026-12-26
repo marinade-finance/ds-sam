@@ -101,6 +101,14 @@ describe('pending inflation commission raise', () => {
     expect((await runWith(scenario)).samIneligibilityGates).toEqual(GATED)
   })
 
+  it('keeps an unknown upcoming rate unknown and admits the validator', async () => {
+    const validator = await runWith({ effective: 0, advertised: null, closedEpoch: null })
+
+    expect(validator.values.commissions.inflationCommissionUpcomingDec).toBeNull()
+    expect(validator.samIneligibilityGates).toEqual([])
+    expect(validator.samEligible).toBe(true)
+  })
+
   it('names the raise before a missing bond', async () => {
     expect((await runWith({ effective: 0, advertised: 95, bond: null })).samIneligibilityGates).toEqual([
       ...GATED,
@@ -113,7 +121,6 @@ describe('pending inflation commission raise', () => {
     ['a commission cut', { effective: 95, advertised: 10 }],
     ['a high rate already effective and covered by the bid', { effective: 95, advertised: 95 }],
     ['an unknown current rate', { effective: 0, advertised: null }],
-    ['no known upcoming rate', { effective: 0, advertised: null, closedEpoch: null }],
     [
       'a boundary rate whose exact bps are within the limit',
       { effective: 7, advertised: 7, closedEpoch: 8, closedEpochBps: 700 },
