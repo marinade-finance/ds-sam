@@ -29,7 +29,8 @@ export class ValidatorMockBuilder {
   private inflationCommission = 0
   private inflationCommissionSources: { effective: number | null; advertised: number | null } | null = null
   private commissionEffectiveBps: number | null = null
-  private closedEpochInflationCommission?: number
+  private closedEpochInflationCommission?: number | null
+  private closedEpochInflationRewardsCommissionBps?: number
   private inflationRewardsCommissionBps?: number
   private mevCommission: number | null = null
   private isBlacklisted = false
@@ -105,8 +106,13 @@ export class ValidatorMockBuilder {
     return this
   }
 
-  withClosedEpochInflationCommission(commission: number): this {
+  withClosedEpochInflationCommission(commission: number | null): this {
     this.closedEpochInflationCommission = commission
+    return this
+  }
+
+  withClosedEpochInflationRewardsCommissionBps(bps: number): this {
+    this.closedEpochInflationRewardsCommissionBps = bps
     return this
   }
 
@@ -324,7 +330,12 @@ export class ValidatorMockBuilder {
         marinade_native_stake: new Decimal(this.nativeStake).mul(1e9).toString(),
         version: this.version,
         commission_advertised:
-          e === 1 ? (this.closedEpochInflationCommission ?? inflationCommission) : inflationCommission,
+          e === 1 && this.closedEpochInflationCommission !== undefined
+            ? this.closedEpochInflationCommission
+            : inflationCommission,
+        ...(e === 1 && this.closedEpochInflationRewardsCommissionBps !== undefined
+          ? { inflation_rewards_commission_bps: this.closedEpochInflationRewardsCommissionBps }
+          : {}),
         credits: credits,
         vote_reward_lamports: this.voteRewards[e] ?? null,
         epoch_stake: new Decimal(this.nativeStake + this.liquidStake + this.externalStake).mul(1e9).toString(),
