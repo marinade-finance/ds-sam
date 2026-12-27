@@ -546,7 +546,8 @@ const ELIGIBILITY_CTA = {
   clientVersion: 'Upgrade to a supported validator client.',
   uptime: 'Improve uptime to become eligible.',
   unresolvedCommission: 'Set an on-chain inflation commission.',
-  pendingCommissionRaise: 'Lower the on-chain inflation commission.',
+  pendingCommissionRaise:
+    'Set the on-chain inflation commission within the limit and hold it there past the next epoch boundary, or set an in-bond one within it.',
   ineligible: 'Not eligible — check client version and vote credits.',
 } as const
 
